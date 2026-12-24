@@ -1,0 +1,74 @@
+:root {
+	color-scheme: light;
+	--bg: light-dark(#ffffff, #1b1e24);
+	--text: light-dark(#1f2328, #e3e6eb);
+	/* Secondary text: descriptions, labels and low-priority actions */
+	--muted: light-dark(#5b636d, #a0a8b4);
+	--border: light-dark(#d0d7de, #3b414c);
+	--accent: #0e9f7e;
+	--on-accent: #ffffff;
+	--accent-soft: light-dark(#dcf3ec, #12382f);
+	--on-accent-soft: light-dark(#0a6b55, #4fc3a1);
+	/* Side padding that centers content at a maximum width of 64rem */
+	--gutter: max(1.5rem, (100% - 64rem) / 2);
+	--error: light-dark(#b42318, #ff9b90);
+	--error-soft: light-dark(#fdecea, #3a1f1d);
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+/* Set by app.html while the prerendered page is not the requested tool */
+[data-pending] main {
+	visibility: hidden;
+}
+
+[data-width='full'] {
+	--gutter: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: 'Inter Variable', system-ui, 'Malgun Gothic', sans-serif;
+	line-height: 1.5;
+	letter-spacing: -0.015em;
+}
+
+a {
+	color: var(--accent);
+}
+
+button {
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	background: var(--bg);
+	color: var(--text);
+	font: inherit;
+	letter-spacing: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.5;
+}

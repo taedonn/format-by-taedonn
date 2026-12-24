@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<script>
+			// Restore saved preferences before the first paint. See preferences.svelte.ts.
+			const readCookie = (name) => document.cookie.match(new RegExp(`(?:^|; )${name}=(\\w+)`))?.[1];
+			for (const name of ['theme', 'width', 'height']) {
+				const saved = readCookie(name);
+				if (saved) document.documentElement.dataset[name] = saved;
+			}
+			const { dataset, style } = document.documentElement;
+			if (dataset.height) style.setProperty('--editor-height', `${dataset.height}px`);
+			// The prerendered page is the JSON tool. Hide it until +page.ts has switched to SQL.
+			if (new URLSearchParams(location.search).get('type') === 'sql') dataset.pending = '';
+
+			// The prerendered page also shows the default indent. Replace it with the saved one as soon
+			// as it is parsed. An observer runs before the next paint, a script further down may not.
+			const savedIndent = readCookie('json-indent');
+			if (savedIndent) {
+				const observer = new MutationObserver(() => {
+					const label = document.querySelector(
+						`[aria-label="Indent"] [data-value="${savedIndent}"]`
+					);
+					const shown = label?.parentElement.querySelector('.current');
+					if (shown && shown.textContent !== label.textContent) {
+						shown.textContent = label.textContent;
+					}
+				});
+				observer.observe(document, { childList: true, characterData: true, subtree: true });
+				addEventListener('DOMContentLoaded', () => observer.disconnect());
+			}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

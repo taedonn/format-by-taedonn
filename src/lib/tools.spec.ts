@@ -1,11 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { parseToolType } from './tools';
+import { siteUrl } from './site';
+import { tools } from './tools';
 
-it.each([
-	['json', 'json'],
-	['sql', 'sql'],
-	['xml', 'json'],
-	[null, 'json']
-])('maps type=%s to the %s tool', (value, expected) => {
-	expect(parseToolType(value)).toBe(expected);
+it('lists every tool in the sitemap', () => {
+	const sitemap = readFileSync('static/sitemap.xml', 'utf8');
+	const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1]);
+	expect(urls).toEqual(tools.map(({ path }) => siteUrl + path));
 });

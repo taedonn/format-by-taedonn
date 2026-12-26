@@ -3,6 +3,16 @@
 	"framework": null,
 	"buildCommand": "npm run build",
 	"outputDirectory": "build",
+	"cleanUrls": true,
+	"trailingSlash": false,
+	"redirects": [
+		{
+			"source": "/",
+			"has": [{ "type": "query", "key": "type", "value": "sql" }],
+			"destination": "/sql",
+			"permanent": true
+		}
+	],
 	"headers": [
 		{
 			"source": "/_app/immutable/(.*)",

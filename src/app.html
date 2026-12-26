@@ -13,20 +13,26 @@
 			}
 			const { dataset, style } = document.documentElement;
 			if (dataset.height) style.setProperty('--editor-height', `${dataset.height}px`);
-			// The prerendered page is the JSON tool. Hide it until +page.ts has switched to SQL.
-			if (new URLSearchParams(location.search).get('type') === 'sql') dataset.pending = '';
 
-			// The prerendered page also shows the default indent. Replace it with the saved one as soon
-			// as it is parsed. An observer runs before the next paint, a script further down may not.
-			const savedIndent = readCookie('json-indent');
-			if (savedIndent) {
+			// The prerendered page shows the default options. Replace them with the saved ones as soon as
+			// they are parsed. An observer runs before the next paint, a script further down may not.
+			const cookies =
+				location.pathname === '/sql'
+					? { Indent: 'sql-indent', DB: 'sql-db', Keywords: 'sql-keywords' }
+					: { Indent: 'json-indent' };
+			const savedOptions = Object.entries(cookies)
+				.map(([label, cookie]) => [label, readCookie(cookie)])
+				.filter(([, value]) => value);
+			if (savedOptions.length) {
 				const observer = new MutationObserver(() => {
-					const label = document.querySelector(
-						`[aria-label="Indent"] [data-value="${savedIndent}"]`
-					);
-					const shown = label?.parentElement.querySelector('.current');
-					if (shown && shown.textContent !== label.textContent) {
-						shown.textContent = label.textContent;
+					for (const [label, value] of savedOptions) {
+						const option = document.querySelector(
+							`[aria-label="${label}"] [data-value="${value}"]`
+						);
+						const shown = option?.parentElement.querySelector('.current');
+						if (shown && shown.textContent !== option.textContent) {
+							shown.textContent = option.textContent;
+						}
 					}
 				});
 				observer.observe(document, { childList: true, characterData: true, subtree: true });

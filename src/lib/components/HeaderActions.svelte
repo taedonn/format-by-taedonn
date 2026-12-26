@@ -1,11 +1,22 @@
 <script lang="ts">
 	import { icons } from '#lib/icons.js';
 	import { darkMode, fullWidth } from '#lib/preferences.svelte.js';
+	import { repoUrl } from '#lib/site.js';
 	import Icon from './Icon.svelte';
 </script>
 
 <!-- CSS picks each icon from the attributes on <html>, so it is correct before hydration. -->
 <div class="actions">
+	<!-- Opens a new tab because leaving the page would lose the text in the editor. -->
+	<a
+		href={repoUrl}
+		target="_blank"
+		rel="external noopener"
+		aria-label="GitHub repository"
+		title="GitHub repository"
+	>
+		<Icon path={icons.github} />
+	</a>
 	<button
 		class="width"
 		type="button"
@@ -36,6 +47,7 @@
 		gap: 0.375rem;
 	}
 
+	a,
 	button {
 		display: grid;
 		place-items: center;
@@ -45,6 +57,14 @@
 		color: var(--muted);
 	}
 
+	/* Matches the shared button style in app.css. */
+	a {
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: var(--bg);
+	}
+
+	a:hover,
 	button:hover {
 		border-color: var(--accent);
 		color: var(--text);

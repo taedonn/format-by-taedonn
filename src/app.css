@@ -19,11 +19,6 @@
 	color-scheme: dark;
 }
 
-/* Set by app.html while the prerendered page is not the requested tool */
-[data-pending] main {
-	visibility: hidden;
-}
-
 [data-width='full'] {
 	--gutter: 1.5rem;
 }

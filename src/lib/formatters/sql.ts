@@ -8,6 +8,7 @@ import {
 	sql,
 	sqlite,
 	transactsql,
+	type DialectOptions,
 	type SqlLanguage
 } from 'sql-formatter';
 import { FormatError } from './error';
@@ -29,6 +30,24 @@ export type SqlLanguageOption = (typeof sqlLanguages)[number]['value'];
 // Passing the dialects in, instead of their names, keeps the unused ones out of the bundle.
 const dialects = { sql, mysql, mariadb, postgresql, sqlite, transactsql, plsql, bigquery };
 
+/**
+ * Stands in for the # of #{name} while formatting, because MySQL, MariaDB and BigQuery would read
+ * it as the start of a comment. It is one character long, so error positions stay correct.
+ */
+const hash = '\uE000';
+const hideHashes = (text: string) => text.replace(/#(?=\{[^{}\n]+\})/g, hash);
+const restoreHashes = (text: string) => text.replaceAll(hash, '#');
+
+/** Parameters that libraries such as Spring and MyBatis add to SQL, whatever the database. */
+const libraryParams = [
+	// :name, but not the end of a PostgreSQL slice such as list[1:n]
+	{ regex: String.raw`(?<![\w)\]]):[\p{L}_][\p{L}\p{N}_]*` },
+	// #{name}
+	{ regex: String.raw`${hash}\{[^{}\n]+\}` },
+	// ${name}, together with the name it is part of, such as log_${year}
+	{ regex: String.raw`[\p{L}\p{N}_]*(?:\$\{[^{}\n]+\}[\p{L}\p{N}_]*)+` }
+];
+
 export interface SqlOptions {
 	language: SqlLanguageOption;
 	indent: Indent;
@@ -40,7 +59,7 @@ export interface SqlOptions {
  * can run to tens of thousands of characters because it lists every grammar rule it tried.
  */
 function describeError(error: unknown, text: string): Error {
-	const message = error instanceof Error ? error.message : String(error);
+	const message = restoreHashes(error instanceof Error ? error.message : String(error));
 	// The token can contain line breaks, for example in an unclosed string.
 	const match =
 		/^Parse error(?: at token)?: (?:Unexpected )?([^]+?) at line (\d+) column (\d+)(?:\.?\n|\.?$)/.exec(
@@ -78,13 +97,18 @@ function describeError(error: unknown, text: string): Error {
 
 /** Formats SQL. Throws a FormatError if the input cannot be parsed. */
 export function formatSql(text: string, { language, indent, keywordCase }: SqlOptions): string {
+	const dialect: DialectOptions = dialects[language];
+	// Setting custom parameters replaces those of the dialect, so include them.
+	const dialectParams = dialect.tokenizerOptions.paramTypes?.custom ?? [];
 	try {
-		return formatDialect(text, {
-			dialect: dialects[language],
+		const formatted = formatDialect(hideHashes(text), {
+			dialect,
+			paramTypes: { custom: [...dialectParams, ...libraryParams] },
 			keywordCase,
 			useTabs: indent === 'tab',
 			tabWidth: indent === 'tab' ? 4 : Number(indent)
 		});
+		return restoreHashes(formatted);
 	} catch (error) {
 		throw describeError(error, text);
 	}

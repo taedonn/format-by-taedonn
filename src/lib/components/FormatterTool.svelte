@@ -52,6 +52,8 @@
 	let error = $state('');
 	let notice = $state('');
 	const empty = $derived(text.trim() === '');
+	const title = $derived(`${name} Formatter · ${siteName}`);
+	const summary = $derived(`${description} ${privacy}`);
 
 	/** The action that just succeeded. Format and Copy show a check mark for a moment. */
 	let done = $state<keyof typeof doneMessages>();
@@ -116,8 +118,10 @@
 </script>
 
 <svelte:head>
-	<title>{name} Formatter · {siteName}</title>
-	<meta name="description" content={`${description} ${privacy}`} />
+	<title>{title}</title>
+	<meta name="description" content={summary} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={summary} />
 </svelte:head>
 
 <div class="intro">

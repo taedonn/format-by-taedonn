@@ -2,23 +2,12 @@
 	import '@fontsource-variable/inter';
 	import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 	import '../app.css';
-	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import { siteName, siteUrl } from '#lib/site.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-
-	// Social previews do not run scripts, so these describe the whole site instead of one tool.
-	const shareTitle = `JSON & SQL Formatter · ${siteName}`;
-	const shareDescription =
-		'Format JSON and SQL in your browser. Your input is never sent to a server.';
-
-	// The requested tool is in place now. See app.html.
-	onMount(() => {
-		delete document.documentElement.dataset.pending;
-	});
 </script>
 
 <svelte:head>
@@ -28,15 +17,13 @@
 	<link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
 	<link rel="manifest" href={asset('manifest.webmanifest')} />
 
-	<!-- No og:url: it would turn shared links to /?type=sql into links to the JSON tool. -->
+	<!-- FormatterTool and ToolNav add the title, description and URL of each tool. -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content={siteName} />
-	<meta property="og:title" content={shareTitle} />
-	<meta property="og:description" content={shareDescription} />
 	<meta property="og:image" content="{siteUrl}/og.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content={shareTitle} />
+	<meta property="og:image:alt" content="JSON & SQL Formatter · {siteName}" />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 

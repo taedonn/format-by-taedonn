@@ -8,8 +8,18 @@ import {
 	type ViewUpdate
 } from '@codemirror/view';
 
-/** Syntax nodes, in the JSON and SQL grammars, that wrap a pair of brackets. */
-const bracketPairs = new Set(['Object', 'Array', 'Parens', 'Brackets', 'Braces']);
+/** Syntax nodes that wrap a pair of brackets. */
+const bracketPairs = new Set([
+	// JSON and SQL
+	...['Object', 'Array', 'Parens', 'Brackets', 'Braces'],
+	// YAML
+	...['FlowSequence', 'FlowMapping'],
+	// Python
+	...['ArgList', 'ParamList', 'ParenthesizedExpression', 'TupleExpression', 'ArrayExpression'],
+	...['DictionaryExpression', 'SetExpression', 'ComprehensionExpression', 'FormatReplacement'],
+	...['ArrayComprehensionExpression', 'DictionaryComprehensionExpression'],
+	...['SetComprehensionExpression']
+]);
 const bracket = /^[()[\]{}]$/;
 const bracketColors = [0, 1, 2].map((level) => Decoration.mark({ class: `cm-bracket-${level}` }));
 

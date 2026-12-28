@@ -6,4 +6,13 @@
 	<url>
 		<loc>https://format.taedonn.com/sql</loc>
 	</url>
+	<url>
+		<loc>https://format.taedonn.com/xml</loc>
+	</url>
+	<url>
+		<loc>https://format.taedonn.com/yaml</loc>
+	</url>
+	<url>
+		<loc>https://format.taedonn.com/python</loc>
+	</url>
 </urlset>

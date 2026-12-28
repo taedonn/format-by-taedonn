@@ -1,7 +1,7 @@
 {
 	"name": "Format by Taedonn",
 	"short_name": "Format",
-	"description": "Format JSON and SQL in your browser.",
+	"description": "Format JSON, SQL, XML, YAML and Python in your browser.",
 	"start_url": "/",
 	"display": "standalone",
 	"background_color": "#ffffff",

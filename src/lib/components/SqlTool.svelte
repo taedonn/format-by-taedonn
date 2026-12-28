@@ -10,13 +10,10 @@
 		StandardSQL,
 		type SQLDialect
 	} from '@codemirror/lang-sql';
-	import { linter, lintGutter } from '@codemirror/lint';
-	import { Prec } from '@codemirror/state';
 	import { icons } from '#lib/icons.js';
 	import { choice, indentChoice } from '#lib/preferences.svelte.js';
 	import FormatterTool from './FormatterTool.svelte';
 	import Select from './Select.svelte';
-	import { FormatError } from '#lib/formatters/error.js';
 	import {
 		formatSql,
 		sqlLanguages,
@@ -51,43 +48,7 @@
 		keywordCases.map((option) => option.value),
 		'upper'
 	);
-	const highlighting = $derived(sql({ dialect: editorDialects[dialect.value] }));
-
-	/** The last input that could not be formatted. */
-	let failure = $state.raw<{ text: string; error: FormatError }>();
-
-	// Parsing a large query takes seconds, so mark the error found by Format instead of parsing again
-	// after every edit. The mark goes away as soon as the text changes.
-	const errorMark = $derived.by(() => {
-		const failed = failure;
-		return linter(
-			(view) => {
-				if (failed?.text !== view.state.doc.toString()) return [];
-				const { from, to, message } = failed.error;
-				return [{ from, to, message, severity: 'error' }];
-			},
-			{ delay: 0 }
-		);
-	});
-	const language = $derived([
-		highlighting,
-		Prec.high(lintGutter()), // Left of the line numbers
-		errorMark
-	]);
-
-	function format(text: string) {
-		failure = undefined;
-		try {
-			return formatSql(text, {
-				language: dialect.value,
-				indent: indent.value,
-				keywordCase: keywordCase.value
-			});
-		} catch (error) {
-			if (error instanceof FormatError) failure = { text, error };
-			throw error;
-		}
-	}
+	const language = $derived(sql({ dialect: editorDialects[dialect.value] }));
 </script>
 
 <FormatterTool
@@ -97,7 +58,12 @@
 	accept=".sql"
 	{language}
 	bind:indent={indent.value}
-	{format}
+	format={(text: string) =>
+		formatSql(text, {
+			language: dialect.value,
+			indent: indent.value,
+			keywordCase: keywordCase.value
+		})}
 >
 	{#snippet options()}
 		<Select label="DB" icon={icons.sql} options={sqlLanguages} bind:value={dialect.value} />

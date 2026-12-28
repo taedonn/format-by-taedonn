@@ -1,5 +1,5 @@
 import { createScanner, format, parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
-import { FormatError } from './error';
+import { describePosition, FormatError } from './error';
 
 export type Indent = '2' | '4' | 'tab';
 
@@ -29,15 +29,13 @@ export function findJsonError(text: string): JsonError | undefined {
 		}
 
 		const from = Math.min(first.offset, text.length);
-		const before = text.slice(0, from).split('\n');
-		const column = (before.at(-1) ?? '').length + 1;
 		// "CommaExpected" -> "Comma expected"
 		const reason = printParseErrorCode(first.error).replace(
 			/(?<=.)[A-Z]/g,
 			(letter) => ` ${letter.toLowerCase()}`
 		);
 		return {
-			message: `Line ${before.length}, column ${column}: ${reason}`,
+			message: `${describePosition(text, from)}: ${reason}`,
 			from,
 			to: Math.min(from + first.length, text.length)
 		};

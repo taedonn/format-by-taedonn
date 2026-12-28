@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { Extension } from '@codemirror/state';
+	import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
+	import { Prec, type Extension } from '@codemirror/state';
 	import type { Indent } from '#lib/formatters/json.js';
 	import { FormatError } from '#lib/formatters/error.js';
 	import { icons } from '#lib/icons.js';
@@ -8,15 +9,18 @@
 	import Icon from './Icon.svelte';
 	import ResizeHandle from './ResizeHandle.svelte';
 	import Select from './Select.svelte';
+	import Tooltip from './Tooltip.svelte';
 	import { editorHeight } from '#lib/preferences.svelte.js';
 	import { siteName } from '#lib/site.js';
 
-	const indents = [
+	const allIndents = [
 		{ value: '2', label: '2 spaces' },
 		{ value: '4', label: '4 spaces' },
 		{ value: 'tab', label: 'Tab' }
 	] as const;
 	const privacy = 'Your input is never sent to a server.';
+
+	type TextError = Pick<FormatError, 'message' | 'from' | 'to'>;
 
 	interface Props {
 		name: string;
@@ -27,8 +31,15 @@
 		accept: string;
 		language: Extension;
 		indent: Indent;
-		format: (text: string) => string;
+		/** Whether the language allows tabs for indentation */
+		tabs?: boolean;
+		format: (text: string) => string | Promise<string>;
 		minify?: (text: string) => string;
+		/**
+		 * Finds the first syntax error, to mark errors while typing. Without it, only the error found
+		 * by Format is marked, which suits languages that are slow to parse.
+		 */
+		findError?: (text: string) => TextError | undefined;
 		/** Extra options for a specific tool */
 		options?: Snippet;
 	}
@@ -40,8 +51,10 @@
 		accept,
 		language,
 		indent = $bindable(),
+		tabs = true,
 		format,
 		minify,
+		findError,
 		options
 	}: Props = $props();
 
@@ -51,9 +64,39 @@
 	let text = $state('');
 	let error = $state('');
 	let notice = $state('');
+	const indents = $derived(allIndents.filter(({ value }) => tabs || value !== 'tab'));
 	const empty = $derived(text.trim() === '');
 	const title = $derived(`${name} Formatter · ${siteName}`);
 	const summary = $derived(`${description} ${privacy}`);
+
+	/** The last input that could not be formatted. Only used without findError. */
+	let failure = $state.raw<{ text: string; error: TextError }>();
+
+	const toDiagnostics = (error: TextError | undefined): Diagnostic[] =>
+		error ? [{ from: error.from, to: error.to, message: error.message, severity: 'error' }] : [];
+
+	const errorMarks = $derived.by(() => {
+		if (findError) {
+			const find = findError;
+			return linter((view) => {
+				const content = view.state.doc.toString();
+				// Do not report an empty document as an error.
+				return toDiagnostics(content.trim() === '' ? undefined : find(content));
+			});
+		}
+		// The mark goes away as soon as the text changes.
+		const failed = failure;
+		return linter(
+			(view) =>
+				toDiagnostics(failed?.text === view.state.doc.toString() ? failed.error : undefined),
+			{ delay: 0 }
+		);
+	});
+	const extensions = $derived([
+		language,
+		Prec.high(lintGutter()), // Left of the line numbers
+		errorMarks
+	]);
 
 	/** The action that just succeeded. Format and Copy show a check mark for a moment. */
 	let done = $state<keyof typeof doneMessages>();
@@ -78,13 +121,24 @@
 		error = message;
 	}
 
-	function run(action: 'format' | 'minify', transform: (text: string) => string) {
+	async function run(
+		action: 'format' | 'minify',
+		transform: (text: string) => string | Promise<string>
+	) {
+		const input = text;
+		failure = undefined;
 		try {
-			text = transform(text);
+			const result = await transform(input);
+			if (text !== input) return; // Edited in the meantime. Do not overwrite the changes.
+			text = result;
 			succeed(action);
 		} catch (cause) {
+			if (text !== input) return;
 			fail(cause instanceof Error ? cause.message : String(cause));
-			if (cause instanceof FormatError) editor?.scrollTo(cause.from);
+			if (cause instanceof FormatError) {
+				if (!findError) failure = { text: input, error: cause };
+				editor?.scrollTo(cause.from);
+			}
 		}
 	}
 
@@ -159,23 +213,28 @@
 	<div class="error" role="alert">
 		<Icon path={icons.error} />
 		<span>{error}</span>
-		<button aria-label="Dismiss error" title="Dismiss" onclick={() => (error = '')}>
+		<button aria-label="Dismiss error" onclick={() => (error = '')}>
 			<Icon path={icons.close} />
+			<Tooltip text="Dismiss" />
 		</button>
 	</div>
 {/if}
 
-<div class="editor-area" bind:this={editorArea}>
+<div
+	class={['editor-area', editorHeight.value && 'resized']}
+	style:height={editorHeight.value && `${editorHeight.value}px`}
+	bind:this={editorArea}
+>
 	<button
 		class={['copy', done === 'copy' && 'done']}
 		aria-label="Copy"
-		title="Copy"
 		disabled={empty}
 		onclick={copy}
 	>
 		<Icon path={done === 'copy' ? icons.success : icons.copy} size={20} />
+		<Tooltip text="Copy" />
 	</button>
-	<Editor bind:this={editor} bind:value={text} {language} label={`${name} input`} />
+	<Editor bind:this={editor} bind:value={text} language={extensions} label={`${name} input`} />
 </div>
 
 <ResizeHandle bind:height={editorHeight.value} target={editorArea} />
@@ -296,6 +355,7 @@
 	}
 
 	.error button {
+		position: relative;
 		flex: none;
 		justify-content: center;
 		width: 1.5rem;
@@ -319,9 +379,8 @@
 		min-height: 20rem;
 	}
 
-	:global([data-height]) .editor-area {
+	.editor-area.resized {
 		flex: none;
-		height: var(--editor-height);
 		min-height: 0;
 	}
 

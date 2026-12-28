@@ -7,19 +7,15 @@
 		<script>
 			// Restore saved preferences before the first paint. See preferences.svelte.ts.
 			const readCookie = (name) => document.cookie.match(new RegExp(`(?:^|; )${name}=(\\w+)`))?.[1];
-			for (const name of ['theme', 'width', 'height']) {
+			for (const name of ['theme', 'width']) {
 				const saved = readCookie(name);
 				if (saved) document.documentElement.dataset[name] = saved;
 			}
-			const { dataset, style } = document.documentElement;
-			if (dataset.height) style.setProperty('--editor-height', `${dataset.height}px`);
 
 			// The prerendered page shows the default options. Replace them with the saved ones as soon as
 			// they are parsed. An observer runs before the next paint, a script further down may not.
-			const cookies =
-				location.pathname === '/sql'
-					? { Indent: 'sql-indent', DB: 'sql-db', Keywords: 'sql-keywords' }
-					: { Indent: 'json-indent' };
+			const tool = location.pathname.slice(1) || 'json';
+			const cookies = { Indent: `${tool}-indent`, DB: `${tool}-db`, Keywords: `${tool}-keywords` };
 			const savedOptions = Object.entries(cookies)
 				.map(([label, cookie]) => [label, readCookie(cookie)])
 				.filter(([, value]) => value);

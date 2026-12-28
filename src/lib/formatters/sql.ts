@@ -11,7 +11,7 @@ import {
 	type DialectOptions,
 	type SqlLanguage
 } from 'sql-formatter';
-import { FormatError } from './error';
+import { describePosition, FormatError } from './error';
 import type { Indent } from './json';
 
 export const sqlLanguages = [
@@ -85,14 +85,9 @@ function describeError(error: unknown, text: string): Error {
 		found = `"${token.replace(/\s+/g, ' ')}"`;
 	}
 
-	const before = text.slice(0, from).split('\n');
-	const column = (before.at(-1) ?? '').length + 1;
-	return new FormatError(
-		`Line ${before.length}, column ${column}: Unexpected ${found}${hint}`,
-		from,
-		to,
-		{ cause: error }
-	);
+	return new FormatError(`${describePosition(text, from)}: Unexpected ${found}${hint}`, from, to, {
+		cause: error
+	});
 }
 
 /** Formats SQL. Throws a FormatError if the input cannot be parsed. */

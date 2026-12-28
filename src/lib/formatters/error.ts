@@ -10,3 +10,9 @@ export class FormatError extends Error {
 		this.to = to;
 	}
 }
+
+/** Describes a position in the text. Lines and columns start at 1. */
+export function describePosition(text: string, position: number): string {
+	const before = text.slice(0, position).split('\n');
+	return `Line ${before.length}, column ${(before.at(-1) ?? '').length + 1}`;
+}

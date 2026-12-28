@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import AdUnit from './AdUnit.svelte';
 	import Icon from './Icon.svelte';
 	import { siteUrl } from '#lib/site.js';
 	import { tools } from '#lib/tools.js';
@@ -22,9 +23,12 @@
 	{/each}
 </nav>
 
+<AdUnit slot="9445471407" />
+
 <style>
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 		margin-bottom: 1rem;
 	}

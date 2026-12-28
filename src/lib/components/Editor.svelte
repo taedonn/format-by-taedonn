@@ -9,7 +9,7 @@
 
 	interface Props {
 		value: string;
-		/** Language-specific extensions such as highlighting and linting */
+		/** Extensions that can change, such as highlighting and linting */
 		language: Extension;
 		label: string;
 	}

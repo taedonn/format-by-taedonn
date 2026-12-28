@@ -32,8 +32,8 @@ export function choice<T extends string>(name: string, values: readonly T[], fal
 	};
 }
 
-export function indentChoice(tool: ToolType) {
-	return choice<Indent>(`${tool}-indent`, ['2', '4', 'tab'], '2');
+export function indentChoice(tool: ToolType, fallback: Indent = '2') {
+	return choice<Indent>(`${tool}-indent`, ['2', '4', 'tab'], fallback);
 }
 
 /**
@@ -59,25 +59,17 @@ function preference(name: 'theme' | 'width', value: string) {
 export const darkMode = preference('theme', 'dark');
 export const fullWidth = preference('width', 'full');
 
-let height = $state(
-	browser ? Number(document.documentElement.dataset.height) || undefined : undefined
-);
+let height = $state<number>();
 
-/** Editor height in pixels, or undefined to fill the available space. Applied by FormatterTool. */
+/**
+ * Editor height in pixels, or undefined to fill the available space. Shared by the tools but not
+ * saved, so reloading the page brings back the default.
+ */
 export const editorHeight = {
 	get value() {
 		return height;
 	},
 	set value(next: number | undefined) {
 		height = next;
-		const { dataset, style } = document.documentElement;
-		if (next) {
-			dataset.height = String(next);
-			style.setProperty('--editor-height', `${next}px`);
-		} else {
-			delete dataset.height;
-			style.removeProperty('--editor-height');
-		}
-		saveCookie('height', next?.toString());
 	}
 };

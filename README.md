@@ -1,12 +1,12 @@
 # Format by Taedonn
 
-Format JSON and SQL in your browser. **Your input is never sent to a server.**
+Format JSON, SQL, XML, YAML and Python in your browser. **Your input is never sent to a server.**
 
 **[format.taedonn.com](https://format.taedonn.com)**
 
 ## Features
 
-Open a file or paste your text, choose 2 spaces, 4 spaces or tabs, and copy the result with one click. The editor has syntax highlighting, code folding, search, dark mode, full width and an adjustable height.
+Open a file or paste your text, choose 2 spaces, 4 spaces or tabs (except in YAML, which does not allow them), and copy the result with one click. The editor has syntax highlighting, code folding, search, dark mode, full width and an adjustable height.
 
 **JSON**
 
@@ -19,9 +19,27 @@ Open a file or paste your text, choose 2 spaces, 4 spaces or tabs, and copy the 
 - Standard SQL, MySQL, MariaDB, PostgreSQL, SQLite, SQL Server (T-SQL), Oracle (PL/SQL) and BigQuery
 - Uppercase, lowercase or unchanged keywords
 
+**XML**
+
+- Format or minify, including fragments with several root elements
+- Syntax errors marked as you type, with the line and column
+- Elements that contain text stay exactly as written, because whitespace can be part of their value
+
+**YAML**
+
+- Syntax errors and duplicate keys marked as you type, with the line and column
+- Comments, anchors, tags, multiple documents and `{{ templates }}` inside values are kept
+- Values stay as written, except that single quotes become double quotes where possible
+
+**Python**
+
+- Formatted with Ruff, in the style of Black
+- Python 3 syntax, with the line and column of the first error
+- The formatter, about 1 MB, is only downloaded when you open the Python page
+
 ## Privacy
 
-Formatting runs entirely in your browser. The site is a set of static files with no backend. Cookies only store your preferences, such as the theme and indentation, and never your input.
+Formatting runs entirely in your browser. The site is a set of static files with no backend. The site's own cookies only store your preferences, such as the theme and indentation, and never your input. Ads come from Google AdSense and visits are counted with Google Analytics. Both load scripts from Google and may set their own cookies.
 
 ## Development
 
@@ -50,6 +68,8 @@ npm run dev
 - [CodeMirror](https://codemirror.net) for the editor
 - [jsonc-parser](https://github.com/microsoft/node-jsonc-parser) for JSON
 - [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) for SQL
+- [Prettier](https://prettier.io) and [yaml](https://github.com/eemeli/yaml) for YAML
+- [Ruff](https://github.com/astral-sh/ruff), compiled to WebAssembly by [ruff_fmt](https://github.com/wasm-fmt/ruff_fmt), for Python
 
 Found a bug or have an idea? [Open an issue](https://github.com/taedonn/format-by-taedonn/issues).
 

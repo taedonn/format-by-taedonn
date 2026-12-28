@@ -3,41 +3,41 @@
 	import { darkMode, fullWidth } from '#lib/preferences.svelte.js';
 	import { repoUrl } from '#lib/site.js';
 	import Icon from './Icon.svelte';
+	import Tooltip from './Tooltip.svelte';
 </script>
 
 <!-- CSS picks each icon from the attributes on <html>, so it is correct before hydration. -->
 <div class="actions">
-	<!-- Opens a new tab because leaving the page would lose the text in the editor. -->
-	<a
-		href={repoUrl}
-		target="_blank"
-		rel="external noopener"
-		aria-label="GitHub repository"
-		title="GitHub repository"
-	>
+	<!-- Links open a new tab because leaving the page would lose the text in the editor. -->
+	<a href={repoUrl} target="_blank" rel="external noopener" aria-label="GitHub repository">
 		<Icon path={icons.github} />
+		<Tooltip text="GitHub repository" />
+	</a>
+	<a href="{repoUrl}/issues" target="_blank" rel="external noopener" aria-label="Report a bug">
+		<Icon path={icons.bug} />
+		<Tooltip text="Report a bug" />
 	</a>
 	<button
 		class="width"
 		type="button"
 		aria-label="Full width"
-		title="Toggle full width"
 		aria-pressed={fullWidth.on}
 		onclick={() => fullWidth.toggle()}
 	>
 		<span class="when-off"><Icon path={icons.expand} /></span>
 		<span class="when-on"><Icon path={icons.shrink} /></span>
+		<Tooltip text={fullWidth.on ? 'Default width' : 'Full width'} />
 	</button>
 	<button
 		class="theme"
 		type="button"
 		aria-label="Dark mode"
-		title="Toggle dark mode"
 		aria-pressed={darkMode.on}
 		onclick={() => darkMode.toggle()}
 	>
 		<span class="when-off"><Icon path={icons.moon} /></span>
 		<span class="when-on"><Icon path={icons.sun} /></span>
+		<Tooltip text={darkMode.on ? 'Light mode' : 'Dark mode'} />
 	</button>
 </div>
 
@@ -49,6 +49,7 @@
 
 	a,
 	button {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 2rem;

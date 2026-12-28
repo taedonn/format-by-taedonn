@@ -40,9 +40,18 @@ const vscodeHighlight = HighlightStyle.define([
 	},
 	{ tag: tags.propertyName, color: 'light-dark(#0451a5, #9cdcfe)' },
 	{ tag: [tags.string, tags.special(tags.string)], color: 'light-dark(#a31515, #ce9178)' },
+	{ tag: tags.tagName, color: 'light-dark(#800000, #569cd6)' },
+	{ tag: tags.attributeName, color: 'light-dark(#e50000, #9cdcfe)' },
+	{ tag: tags.attributeValue, color: 'light-dark(#0000ff, #ce9178)' },
+	{ tag: [tags.angleBracket, tags.processingInstruction], color: 'light-dark(#800000, #808080)' },
 	{ tag: tags.number, color: 'light-dark(#098658, #b5cea8)' },
 	{ tag: tags.comment, color: 'light-dark(#008000, #6a9955)' },
 	{ tag: tags.standard(tags.name), color: 'light-dark(#795e26, #dcdcaa)' },
+	{
+		tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+		color: 'light-dark(#795e26, #dcdcaa)'
+	},
+	{ tag: tags.className, color: 'light-dark(#267f99, #4ec9b0)' },
 	{ tag: tags.special(tags.name), color: 'light-dark(#001080, #9cdcfe)' }
 ]);
 

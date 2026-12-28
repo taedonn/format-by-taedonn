@@ -39,6 +39,12 @@
 		text-decoration: none;
 	}
 
+	/* Ads are light pages. In dark mode, browsers put a white background behind an iframe whose color
+	   scheme differs from its page, so match the ad to keep it transparent. */
+	ins :global(iframe) {
+		color-scheme: light;
+	}
+
 	/* Leave no gap without an ad. AdSense sets the status, +layout.svelte marks a blocked script. */
 	ins:not(.dev):global([data-ad-status='unfilled']),
 	:global([data-ads='blocked']) ins:not(.dev) {

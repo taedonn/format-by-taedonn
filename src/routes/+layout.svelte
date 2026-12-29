@@ -15,11 +15,6 @@
 		if (type === 'enter') startAnalytics();
 		else trackPageView();
 	});
-
-	/** Lets AdUnit remove its empty space, for example with an ad blocker. */
-	function markAdsBlocked() {
-		document.documentElement.dataset.ads = 'blocked';
-	}
 </script>
 
 <svelte:head>
@@ -34,7 +29,6 @@
 		async
 		src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={adClient}"
 		crossorigin="anonymous"
-		onerror={markAdsBlocked}
 	></script>
 
 	<!-- FormatterTool and ToolNav add the title, description and URL of each tool. -->

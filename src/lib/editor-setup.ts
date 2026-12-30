@@ -30,6 +30,7 @@ import {
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { bracketPairColors, indentGuides } from './editor-decorations';
+import { editorSearch } from './editor-search';
 
 // Colors follow VS Code's Light Modern and Dark Modern themes. light-dark() picks the right one
 // from the page's color-scheme.
@@ -68,7 +69,11 @@ const vscodeTheme = EditorView.theme({
 		lineHeight: '19px',
 		letterSpacing: 'normal'
 	},
-	'.cm-content': { caretColor: 'light-dark(#000000, #aeafad)' },
+	'.cm-content': {
+		caretColor: 'light-dark(#000000, #aeafad)',
+		// Room above the first line for the search panel. Set in FormatterTool.svelte.
+		paddingTop: 'calc(4px + var(--search-space, 0px))'
+	},
 	// Leaves room for the copy button in the top right corner.
 	'.cm-line': { paddingRight: '64px' },
 	'.cm-cursor, .cm-dropCursor': {
@@ -92,6 +97,21 @@ const vscodeTheme = EditorView.theme({
 	'&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground':
 		{ backgroundColor: 'light-dark(#add6ff, #264f78)' },
 	'.cm-selectionMatch': { backgroundColor: 'light-dark(#add6ff80, #add6ff26)' },
+	'.cm-searchMatch': { backgroundColor: '#ea5c0055' },
+	'.cm-searchMatch-selected': { backgroundColor: 'light-dark(#a8ac94, #9e6a03)' },
+	// The search panel belongs to the page, so it uses the colors from app.css.
+	'.cm-panels': { backgroundColor: 'var(--bg)', color: 'var(--text)' },
+	// Floats over the code in the top right corner.
+	'.cm-panels-top': {
+		position: 'absolute',
+		top: '0.5rem',
+		left: 'auto',
+		right: 'clamp(0.5rem, 100% - 33rem, 1.25rem)',
+		width: 'min(32rem, 100% - 1rem)',
+		border: '1px solid var(--border)',
+		borderRadius: '8px',
+		boxShadow: '0 8px 24px light-dark(#1f232826, #00000080)'
+	},
 	'&.cm-focused .cm-matchingBracket': {
 		backgroundColor: '#0064001a',
 		outline: '1px solid light-dark(#b9b9b9, #888888)'
@@ -153,6 +173,7 @@ export const editorSetup: Extension = [
 	crosshairCursor(),
 	highlightActiveLine(),
 	highlightSelectionMatches(),
+	editorSearch,
 	keymap.of([
 		...closeBracketsKeymap,
 		...defaultKeymap,

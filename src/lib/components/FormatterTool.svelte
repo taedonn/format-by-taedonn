@@ -388,13 +388,22 @@
 	.copy {
 		position: absolute;
 		z-index: 1;
-		top: 0.5rem;
+		top: calc(0.5rem + var(--search-space, 0px));
 		right: 1.25rem;
 		justify-content: center;
 		width: 2.5rem;
 		height: 2.5rem;
 		padding: 0;
 		color: var(--muted);
+	}
+
+	/* Space taken by the floating search panel, which has one row, or two with replace. */
+	.editor-area:has(:global(.search-panel)) {
+		--search-space: calc(3.125rem + 2px);
+	}
+
+	.editor-area:has(:global(.search-panel.replacing)) {
+		--search-space: calc(5.375rem + 2px);
 	}
 
 	.copy:not(:disabled):hover {

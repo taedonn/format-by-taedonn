@@ -6,6 +6,7 @@
 	import { asset, resolve } from '$app/paths';
 	import { startAnalytics, trackPageView } from '#lib/analytics.js';
 	import HeaderActions from '#lib/components/HeaderActions.svelte';
+	import SiteTabs from '#lib/components/SiteTabs.svelte';
 	import { adClient, siteName, siteUrl } from '#lib/site.js';
 	import type { LayoutProps } from './$types';
 
@@ -51,6 +52,8 @@
 	</a>
 	<HeaderActions />
 </header>
+
+<SiteTabs />
 
 <main>{@render children()}</main>
 

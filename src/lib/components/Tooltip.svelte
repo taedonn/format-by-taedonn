@@ -1,16 +1,18 @@
 <script lang="ts">
 	interface Props {
 		text: string;
+		/** Edge to line up with, for elements at the side of a clipped area */
+		align?: 'start' | 'center' | 'end';
 	}
 
-	let { text }: Props = $props();
+	let { text, align = 'center' }: Props = $props();
 </script>
 
 <!--
 	Place inside a positioned link or button. It appears when that element is hovered or focused with
 	the keyboard. Hidden from screen readers because icon buttons already have an aria-label.
 -->
-<span class="tooltip" aria-hidden="true">{text}</span>
+<span class={['tooltip', align]} aria-hidden="true">{text}</span>
 
 <style>
 	.tooltip {
@@ -30,14 +32,25 @@
 		white-space: nowrap;
 		opacity: 0;
 		visibility: hidden;
-		transform: translate(-50%, -0.25rem);
+		transform: translate(var(--shift, -50%), -0.25rem);
 		pointer-events: none;
+	}
+
+	.start {
+		--shift: 0;
+		left: 0;
+	}
+
+	.end {
+		--shift: 0;
+		right: 0;
+		left: auto;
 	}
 
 	:global(:is(a, button):focus-visible) > .tooltip {
 		opacity: 1;
 		visibility: visible;
-		transform: translate(-50%, 0);
+		transform: translate(var(--shift, -50%), 0);
 	}
 
 	/* Touch screens keep the hover state after a tap, which would leave the tooltip open. */
@@ -45,7 +58,7 @@
 		:global(:is(a, button):not(:disabled):hover) > .tooltip {
 			opacity: 1;
 			visibility: visible;
-			transform: translate(-50%, 0);
+			transform: translate(var(--shift, -50%), 0);
 			transition:
 				opacity 0.12s 0.15s,
 				transform 0.12s 0.15s;
